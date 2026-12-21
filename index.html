@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>常用网址导航</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #656d76;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --hover: #eef4fc;
+      --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --hover: #1f2937;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .search {
+      width: 100%;
+      max-width: 280px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15); }
+    .group { margin-bottom: 26px; }
+    .group-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--hover);
+    }
+    .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      background: rgba(9, 105, 218, 0.12);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .meta { min-width: 0; }
+    .name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .desc {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .empty { color: var(--muted); text-align: center; padding: 48px 0; font-size: 14px; }
+    footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>常用网址导航</h1>
+        <div class="sub">doc.cmd.page · 点击卡片直接访问</div>
+      </div>
+      <input id="q" class="search" type="search" placeholder="搜索网址或备注…" autocomplete="off" />
+    </header>
+    <main id="app"></main>
+    <footer>编辑仓库中的 index.html 即可增删网址</footer>
+  </div>
+
+  <script>
+    // 只需要修改下面的 BOOKMARKS 数组即可增删分类和网址
+    const BOOKMARKS = [
+      {
+        title: "常用工具",
+        items: [
+          { name: "GitHub", url: "https://github.com", desc: "代码托管与 Pages 配置" },
+          { name: "Google", url: "https://www.google.com", desc: "搜索引擎" }
+        ]
+      },
+      {
+        title: "示例分类（可改成你自己的）",
+        items: [
+          { name: "MDN Web Docs", url: "https://developer.mozilla.org/zh-CN/", desc: "Web 开发文档" },
+          { name: "Bilibili", url: "https://www.bilibili.com", desc: "视频网站" }
+        ]
+      }
+    ];
+
+    const app = document.getElementById("app");
+    const q = document.getElementById("q");
+
+    function render(keyword = "") {
+      const k = keyword.trim().toLowerCase();
+      app.innerHTML = "";
+      let total = 0;
+
+      for (const group of BOOKMARKS) {
+        const items = group.items.filter(item =>
+          !k ||
+          item.name.toLowerCase().includes(k) ||
+          (item.desc || "").toLowerCase().includes(k) ||
+          item.url.toLowerCase().includes(k)
+        );
+        if (!items.length) continue;
+        total += items.length;
+
+        const section = document.createElement("section");
+        section.className = "group";
+
+        const title = document.createElement("div");
+        title.className = "group-title";
+        title.textContent = group.title;
+        section.appendChild(title);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (const item of items) {
+          const a = document.createElement("a");
+          a.className = "card";
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+
+          const icon = document.createElement("div");
+          icon.className = "icon";
+          icon.textContent = (item.icon || item.name.slice(0, 1)).toUpperCase();
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+
+          const name = document.createElement("div");
+          name.className = "name";
+          name.textContent = item.name;
+
+          const desc = document.createElement("div");
+          desc.className = "desc";
+          desc.textContent = item.desc || item.url.replace(/^https?:\/\//, "");
+
+          meta.append(name, desc);
+          a.append(icon, meta);
+          grid.appendChild(a);
+        }
+
+        section.appendChild(grid);
+        app.appendChild(section);
+      }
+
+      if (!total) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "没有匹配的网址";
+        app.appendChild(empty);
+      }
+    }
+
+    q.addEventListener("input", () => render(q.value));
+    render();
+  </script>
+</body>
+</html>

@@ -3,35 +3,35 @@
 
   const DATA = window.SITE_DATA || { meta: {}, pinned: [], categories: [] };
   const STORAGE_KEYS = {
-    theme: "doc_nav_theme",
-    density: "doc_nav_density",
-    favs: "doc_nav_favs_v1",
-    recent: "doc_nav_recent_v1",
-    custom: "doc_nav_custom_v1",
+    theme: "shiguang_theme",
+    density: "shiguang_density",
+    favs: "shiguang_favs_v1",
+    recent: "shiguang_recent_v1",
+    custom: "shiguang_custom_v1",
   };
 
   const ENGINES = [
-    { id: "local", name: "站内检索", placeholder: "搜索站点名称、描述、域名或分类…", btn: "检索" },
-    { id: "bing", name: "Bing", placeholder: "在 Bing 中搜索网页…", btn: "Bing", url: (q) => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
-    { id: "google", name: "Google", placeholder: "在 Google 中搜索网页…", btn: "Google", url: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
-    { id: "github", name: "GitHub", placeholder: "在 GitHub 中搜索仓库…", btn: "GitHub", url: (q) => `https://github.com/search?q=${encodeURIComponent(q)}` },
-    { id: "baidu", name: "百度", placeholder: "在百度中搜索…", btn: "百度", url: (q) => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
-    { id: "juejin", name: "掘金", placeholder: "在掘金中搜索技术文章…", btn: "掘金", url: (q) => `https://juejin.cn/search?query=${encodeURIComponent(q)}` },
+    { id: "local", name: "站内", placeholder: "搜索你想去的站点、工具、域名或主题…", btn: "检索" },
+    { id: "bing", name: "Bing", placeholder: "在 Bing 中探索全网…", btn: "Bing", url: (q) => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
+    { id: "google", name: "Google", placeholder: "在 Google 中搜索…", btn: "Google", url: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+    { id: "github", name: "GitHub", placeholder: "搜索开源仓库与代码…", btn: "GitHub", url: (q) => `https://github.com/search?q=${encodeURIComponent(q)}` },
+    { id: "baidu", name: "百度", placeholder: "在百度中查找…", btn: "百度", url: (q) => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
+    { id: "juejin", name: "掘金", placeholder: "搜索技术文章与专栏…", btn: "掘金", url: (q) => `https://juejin.cn/search?query=${encodeURIComponent(q)}` },
   ];
 
   const HOT_TAGS = ["微助教", "DeepSeek", "ChatGPT", "GitHub", "JSON", "翻译", "网盘", "配色", "图床", "API"];
 
   const AVATAR_GRADIENTS = [
-    ["#4f46e5", "#7c3aed"],
-    ["#0ea5e9", "#2563eb"],
-    ["#06b6d4", "#0d9488"],
-    ["#10b981", "#059669"],
-    ["#f59e0b", "#ea580c"],
-    ["#ec4899", "#e11d48"],
-    ["#6366f1", "#06b6d4"],
-    ["#8b5cf6", "#ec4899"],
-    ["#3b82f6", "#14b8a6"],
-    ["#f97316", "#f43f5e"],
+    ["#38bdf8", "#6366f1"],
+    ["#818cf8", "#c084fc"],
+    ["#34d399", "#06b6d4"],
+    ["#f472b6", "#fb7185"],
+    ["#fbbf24", "#fb923c"],
+    ["#60a5fa", "#2dd4bf"],
+    ["#a78bfa", "#f472b6"],
+    ["#22d3ee", "#3b82f6"],
+    ["#4ade80", "#10b981"],
+    ["#fb7185", "#f97316"],
   ];
 
   // State
@@ -45,7 +45,6 @@
   let allRenderObserver = null;
   let allRenderIndex = 0;
 
-  // Build flat lookup for search & quick links
   const flatItems = [];
   const byUrl = new Map();
 
@@ -74,10 +73,11 @@
     flatItems.length = 0;
     byUrl.clear();
 
-    const addItem = (item, catName, catSlug, groupName, isCustom = false) => {
+    const addItem = (item, catName, catSlug, groupName) => {
       const url = safeUrl(item.u);
       if (!url) return;
       const norm = normalizeUrl(url);
+      if (byUrl.has(norm)) return;
       const enriched = {
         n: item.n,
         u: url,
@@ -87,18 +87,15 @@
         catName,
         catSlug,
         groupName,
-        isCustom,
         norm,
         searchText: `${item.n} ${item.d || ""} ${item.h || ""} ${catName} ${groupName}`.toLowerCase(),
       };
-      if (!byUrl.has(norm)) {
-        byUrl.set(norm, enriched);
-        flatItems.push(enriched);
-      }
+      byUrl.set(norm, enriched);
+      flatItems.push(enriched);
     };
 
-    (DATA.pinned || []).forEach((p) => addItem(p, "我的常用", "home", "常用置顶"));
-    customItems.forEach((p) => addItem(p, "我的收藏", "favorites", "自定义添加", true));
+    (DATA.pinned || []).forEach((p) => addItem(p, "常用直达", "home", "置顶"));
+    customItems.forEach((p) => addItem(p, "珍藏", "favorites", "专属添加"));
     (DATA.categories || []).forEach((cat) => {
       cat.groups.forEach((g) => {
         g.i.forEach((item) => addItem(item, cat.c, cat.s, g.g));
@@ -106,7 +103,6 @@
     });
   }
 
-  // Utilities
   function loadJSON(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -117,9 +113,7 @@
   }
 
   function saveJSON(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
 
   function esc(str) {
@@ -153,14 +147,13 @@
   }
 
   function avatarStyle(seed) {
-    const [a, b] = AVATAR_GRADIENTS[hashString(seed || "nav") % AVATAR_GRADIENTS.length];
+    const [a, b] = AVATAR_GRADIENTS[hashString(seed || "sg") % AVATAR_GRADIENTS.length];
     return `background: linear-gradient(135deg, ${a}, ${b});`;
   }
 
   function monogram(name) {
     const clean = (name || "?").trim().replace(/^[^\p{L}\p{N}]+/u, "");
-    const first = clean.charAt(0) || (name || "?").charAt(0) || "?";
-    return first.toUpperCase();
+    return (clean.charAt(0) || (name || "?").charAt(0) || "?").toUpperCase();
   }
 
   function refreshIcons() {
@@ -183,7 +176,7 @@
     }, 2200);
   }
 
-  // Lazy favicon loader via IntersectionObserver
+  // Lazy favicon loader
   const faviconObserver = "IntersectionObserver" in window
     ? new IntersectionObserver((entries, obs) => {
         entries.forEach((entry) => {
@@ -197,12 +190,11 @@
             img.src = src;
           }
         });
-      }, { rootMargin: "200px 0px" })
+      }, { rootMargin: "240px 0px" })
     : null;
 
   function observeFavicons(root = document) {
-    const imgs = root.querySelectorAll("img[data-src]");
-    imgs.forEach((img) => {
+    root.querySelectorAll("img[data-src]").forEach((img) => {
       if (faviconObserver) {
         faviconObserver.observe(img);
       } else {
@@ -214,13 +206,25 @@
     });
   }
 
+  // Specular cursor reflection across frosted glass cards
+  function bindGlare() {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    document.addEventListener("pointermove", (e) => {
+      const target = e.target.closest?.("[data-glare]");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      target.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    }, { passive: true });
+  }
+
   // Clock
   function updateClock() {
     const now = new Date();
     const h = now.getHours();
-    const greet = h < 6 ? "夜深了" : h < 12 ? "上午好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+    const greet = h < 6 ? "夜色温柔" : h < 12 ? "早安" : h < 14 ? "午安" : h < 18 ? "下午好" : "晚安";
     const pad = (n) => String(n).padStart(2, "0");
-    const weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const weeks = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
     document.getElementById("greetingText").textContent = greet;
     document.getElementById("clockText").textContent = `${pad(h)}:${pad(now.getMinutes())}`;
@@ -228,17 +232,12 @@
   }
 
   // Theme & Density
-  function syncThemeLabel() {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    document.getElementById("themeLabel").textContent = isDark ? "浅色模式" : "深色模式";
-  }
-
   function toggleTheme() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     const next = isDark ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem(STORAGE_KEYS.theme, next); } catch (e) {}
-    syncThemeLabel();
+    showToast(next === "light" ? "已切换为白昼毛玻璃" : "已切换为暗夜琉璃");
   }
 
   function applyDensity() {
@@ -250,7 +249,7 @@
     const next = document.body.classList.contains("compact") ? "comfortable" : "compact";
     try { localStorage.setItem(STORAGE_KEYS.density, next); } catch (e) {}
     applyDensity();
-    showToast(next === "compact" ? "已切换为紧凑视图" : "已切换为舒适视图");
+    showToast(next === "compact" ? "已切换为紧凑排布" : "已切换为舒展排布");
   }
 
   // Favorites & Recent
@@ -259,8 +258,7 @@
   }
 
   function totalFavCount() {
-    const set = new Set([...favUrls, ...customItems.map((i) => normalizeUrl(i.u))]);
-    return set.size;
+    return new Set([...favUrls, ...customItems.map((i) => normalizeUrl(i.u))]).size;
   }
 
   function toggleFav(url, name) {
@@ -268,17 +266,16 @@
     const idx = favUrls.indexOf(norm);
     if (idx >= 0) {
       favUrls.splice(idx, 1);
-      showToast(`已取消收藏「${name}」`);
+      showToast(`已从珍藏移除「${name}」`);
     } else {
       favUrls.unshift(norm);
-      showToast(`已收藏「${name}」`);
+      showToast(`已加入珍藏「${name}」`);
     }
     saveJSON(STORAGE_KEYS.favs, favUrls);
-    renderNav();
+    renderChrome();
     if (currentView === "favorites" || currentView === "home") {
       renderView();
     } else {
-      // Update button states in place
       document.querySelectorAll(`[data-fav-url="${CSS.escape(norm)}"]`).forEach((btn) => {
         const active = isFav(url);
         btn.classList.toggle("starred", active);
@@ -291,7 +288,7 @@
     const norm = normalizeUrl(url);
     recentItems = [norm, ...recentItems.filter((x) => x !== norm)].slice(0, 12);
     saveJSON(STORAGE_KEYS.recent, recentItems);
-    renderNav();
+    renderChrome();
   }
 
   function deleteCustom(url, name) {
@@ -301,58 +298,67 @@
     saveJSON(STORAGE_KEYS.custom, customItems);
     saveJSON(STORAGE_KEYS.favs, favUrls);
     rebuildIndex();
-    renderNav();
+    renderChrome();
     renderView();
     showToast(`已删除「${name}」`);
   }
 
-  // Sidebar Rendering
-  function renderNav() {
-    const primaryNav = document.getElementById("primaryNav");
-    const catNav = document.getElementById("categoryNav");
-
-    const primary = [
-      { id: "home", name: "探索精选", icon: "sparkles" },
-      { id: "favorites", name: "我的收藏", icon: "star", count: totalFavCount() },
-      { id: "recent", name: "最近访问", icon: "clock", count: recentItems.length },
-      { id: "all", name: "全部站点", icon: "layout-grid", count: DATA.meta.uniqueCount || flatItems.length },
+  // Navigation Chrome (Top Island, Category Ribbon, Right Glass Drawer)
+  function renderChrome() {
+    const primaryTabs = [
+      { id: "home", name: "发现", icon: "sparkles" },
+      { id: "favorites", name: "珍藏", icon: "star", count: totalFavCount() },
+      { id: "recent", name: "足迹", icon: "history", count: recentItems.length },
+      { id: "all", name: "全景索引", icon: "compass" },
     ];
 
-    primaryNav.innerHTML = primary.map((p) => `
-      <button type="button" class="nav-item ${currentView === p.id && !searchQuery ? "active" : ""}" data-view="${p.id}">
-        <span class="nav-icon"><i data-lucide="${p.icon}"></i></span>
-        <span class="nav-name">${esc(p.name)}</span>
-        ${typeof p.count === "number" ? `<span class="nav-count">${p.count}</span>` : ""}
+    const primaryNav = document.getElementById("primaryNav");
+    primaryNav.innerHTML = primaryTabs.map((t) => `
+      <button type="button" class="island-tab ${currentView === t.id && !searchQuery ? "active" : ""}" data-nav="${t.id}">
+        <i data-lucide="${t.icon}"></i>
+        <span class="label-text">${esc(t.name)}</span>
+        ${typeof t.count === "number" && t.count > 0 ? `<span class="tab-count">${t.count}</span>` : ""}
       </button>
     `).join("");
 
-    catNav.innerHTML = (DATA.categories || []).map((c) => `
-      <button type="button" class="nav-item ${currentView === c.s && !searchQuery ? "active" : ""}" data-view="${c.s}">
-        <span class="nav-icon" style="color:${esc(c.color)}"><i data-lucide="${esc(c.icon)}"></i></span>
-        <span class="nav-name">${esc(c.c)}</span>
-        <span class="nav-count">${c.count}</span>
+    const ribbon = document.getElementById("categoryRibbon");
+    ribbon.innerHTML = (DATA.categories || []).map((c) => `
+      <button type="button" class="ribbon-btn ${currentView === c.s && !searchQuery ? "active" : ""}" style="--cat-color:${esc(c.color)}" data-nav="${esc(c.s)}">
+        <i data-lucide="${esc(c.icon)}"></i>
+        <span>${esc(c.c)}</span>
       </button>
     `).join("");
 
-    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+    // Drawer contents
+    document.getElementById("drawerMeta").textContent = `${DATA.meta.categoryCount} 个主题空间 · ${DATA.meta.uniqueCount} 站`;
+    document.getElementById("drawerPrimary").innerHTML = primaryTabs.map((t) => `
+      <button type="button" class="drawer-tile ${currentView === t.id && !searchQuery ? "active" : ""}" data-nav="${t.id}">
+        <span class="drawer-tile-icon" style="background:linear-gradient(135deg,#38bdf8,#6366f1)"><i data-lucide="${t.icon}"></i></span>
+        <span class="drawer-tile-meta"><span>${esc(t.name)}</span>${typeof t.count === "number" ? `<small>${t.count} 项</small>` : `<small>浏览全部</small>`}</span>
+      </button>
+    `).join("");
+
+    document.getElementById("drawerCats").innerHTML = (DATA.categories || []).map((c) => `
+      <button type="button" class="drawer-tile ${currentView === c.s && !searchQuery ? "active" : ""}" style="--cat-color:${esc(c.color)}" data-nav="${esc(c.s)}">
+        <span class="drawer-tile-icon"><i data-lucide="${esc(c.icon)}"></i></span>
+        <span class="drawer-tile-meta"><span>${esc(c.c)}</span><small>${c.count} 站</small></span>
+      </button>
+    `).join("");
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        navigateTo(btn.getAttribute("data-view"));
-        closeMobileSidebar();
+        navigateTo(btn.getAttribute("data-nav"));
+        closeDrawer();
       });
     });
 
-    refreshIcons();
-  }
+    // Keep active ribbon item gently centered
+    const activeRibbon = ribbon.querySelector(".ribbon-btn.active");
+    if (activeRibbon) {
+      activeRibbon.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
 
-  function renderStats() {
-    const meta = DATA.meta || {};
-    const stats = document.getElementById("heroStats");
-    stats.innerHTML = `
-      <span class="stat-chip"><strong>${meta.categoryCount || 0}</strong> 大分类</span>
-      <span class="stat-chip"><strong>${meta.groupCount || 0}</strong> 个分组</span>
-      <span class="stat-chip"><strong>${meta.uniqueCount || 0}</strong> 个精选站点</span>
-    `;
-    document.getElementById("footerStats").textContent = `已收录 ${meta.uniqueCount || 0} 个精选站点`;
+    refreshIcons();
   }
 
   function renderEngines() {
@@ -372,32 +378,28 @@
         currentEngine = btn.getAttribute("data-engine");
         renderEngines();
         document.getElementById("searchInput").focus();
-        if (currentEngine !== "local" && searchQuery) {
-          // Keep current view visible when switching to external engine
-          renderView();
-        }
+        if (currentEngine !== "local" && searchQuery) renderView();
       });
     });
 
-    const hotTags = document.getElementById("hotTags");
-    hotTags.innerHTML = `<span class="hot-label">快捷检索:</span>` + HOT_TAGS.map((t) =>
-      `<button type="button" class="hot-tag" data-tag="${esc(t)}">${esc(t)}</button>`
+    const hotRow = document.getElementById("hotTags");
+    hotRow.innerHTML = HOT_TAGS.map((t) =>
+      `<button type="button" class="hot-chip" data-tag="${esc(t)}">${esc(t)}</button>`
     ).join("");
 
-    hotTags.querySelectorAll("[data-tag]").forEach((btn) => {
+    hotRow.querySelectorAll("[data-tag]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentEngine = "local";
         searchQuery = btn.getAttribute("data-tag");
         document.getElementById("searchInput").value = searchQuery;
         document.getElementById("searchClearBtn").hidden = false;
         renderEngines();
-        renderNav();
+        renderChrome();
         renderView();
       });
     });
   }
 
-  // Card Builders
   function avatarHTML(name, domain) {
     const bg = avatarStyle(domain || name);
     const letter = esc(monogram(name));
@@ -410,6 +412,39 @@
     `;
   }
 
+  function pickByNames(names) {
+    const res = [];
+    const seen = new Set();
+    for (const target of names) {
+      const lower = target.toLowerCase();
+      const found = flatItems.find((i) => i.n.toLowerCase() === lower) ||
+                    flatItems.find((i) => i.n.toLowerCase().includes(lower));
+      if (found && !seen.has(found.norm)) {
+        seen.add(found.norm);
+        res.push(found);
+      }
+    }
+    return res;
+  }
+
+  function renderDock() {
+    const pinned = (DATA.pinned || []).map((p) => byUrl.get(normalizeUrl(p.u))).filter(Boolean);
+    const picks = pickByNames(["Github", "DeepSeek", "ChatGPT", "EJson", "百度翻译", "Linux命令大全", "Bilibili", "Notion"]);
+    const list = [...pinned];
+    picks.forEach((p) => {
+      if (!list.some((x) => x.norm === p.norm)) list.push(p);
+    });
+    const dock = document.getElementById("dockWrap");
+    dock.innerHTML = list.slice(0, 8).map((item) => `
+      <a class="dock-item" href="${esc(safeUrl(item.u))}" target="_blank" rel="noopener noreferrer" data-open-url="${esc(item.norm)}" title="${esc(item.n)}">
+        ${avatarHTML(item.n, item.h)}
+        <span>${esc(item.n)}</span>
+      </a>
+    `).join("");
+    bindCardInteractions(dock);
+    observeFavicons(dock);
+  }
+
   function siteCardHTML(item, opts = {}) {
     const url = safeUrl(item.u);
     if (!url) return "";
@@ -419,19 +454,19 @@
     const kw = opts.highlight || "";
     const titleHtml = highlight(item.n, kw);
     const descHtml = item.d ? highlight(item.d, kw) : esc(domain);
-    const groupTag = opts.showGroup && item.groupName ? `<span class="card-group-tag">${esc(item.groupName)}</span>` : "";
+    const tag = opts.showGroup && item.groupName ? `<span class="card-tag">${esc(item.groupName)}</span>` : "";
 
     return `
-      <a class="site-card ${starred ? "is-fav" : ""}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-open-url="${esc(norm)}" title="${esc(item.n)}${item.d ? "\n" + item.d : ""}">
+      <a class="site-card ${starred ? "is-fav" : ""}" data-glare href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-open-url="${esc(norm)}" title="${esc(item.n)}${item.d ? "\n" + item.d : ""}">
         <div class="card-actions">
-          <button type="button" class="card-act-btn" data-copy-url="${esc(url)}" title="复制链接" aria-label="复制链接">
+          <button type="button" class="act-btn" data-copy-url="${esc(url)}" title="复制链接" aria-label="复制链接">
             <i data-lucide="copy"></i>
           </button>
-          <button type="button" class="card-act-btn ${starred ? "starred" : ""}" data-fav-url="${esc(norm)}" data-raw-url="${esc(url)}" data-raw-name="${esc(item.n)}" title="${starred ? "取消收藏" : "加入收藏"}" aria-label="收藏">
+          <button type="button" class="act-btn ${starred ? "starred" : ""}" data-fav-url="${esc(norm)}" data-raw-url="${esc(url)}" data-raw-name="${esc(item.n)}" title="${starred ? "取消珍藏" : "加入珍藏"}" aria-label="珍藏">
             <i data-lucide="star"></i>
           </button>
           ${opts.allowDelete ? `
-            <button type="button" class="card-act-btn danger" data-del-url="${esc(url)}" data-raw-name="${esc(item.n)}" title="删除" aria-label="删除">
+            <button type="button" class="act-btn danger" data-del-url="${esc(url)}" data-raw-name="${esc(item.n)}" title="删除" aria-label="删除">
               <i data-lucide="trash-2"></i>
             </button>
           ` : ""}
@@ -448,41 +483,10 @@
         </div>
         <div class="card-foot">
           <span class="card-domain">${esc(domain)}</span>
-          ${groupTag}
+          ${tag}
         </div>
       </a>
     `;
-  }
-
-  function quickTileHTML(item) {
-    const url = safeUrl(item.u);
-    if (!url) return "";
-    const domain = item.h || extractDomain(url);
-    return `
-      <a class="quick-tile" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-open-url="${esc(normalizeUrl(url))}">
-        ${avatarHTML(item.n, domain)}
-        <div class="quick-meta">
-          <div class="quick-name">${esc(item.n)}</div>
-          <div class="quick-desc">${esc(item.d || domain)}</div>
-        </div>
-      </a>
-    `;
-  }
-
-  // Pick curated spotlight items
-  function pickByNames(names) {
-    const res = [];
-    const seen = new Set();
-    for (const target of names) {
-      const lower = target.toLowerCase();
-      const found = flatItems.find((i) => i.n.toLowerCase() === lower) ||
-                    flatItems.find((i) => i.n.toLowerCase().includes(lower));
-      if (found && !seen.has(found.norm)) {
-        seen.add(found.norm);
-        res.push(found);
-      }
-    }
-    return res;
   }
 
   function disconnectAllObserver() {
@@ -494,84 +498,91 @@
 
   // Views
   function renderHome(container) {
-    const pinned = (DATA.pinned || []).map((p) => byUrl.get(normalizeUrl(p.u))).filter(Boolean);
-    const hotQuick = pickByNames(["Github", "DeepSeek", "ChatGPT", "EJson", "百度翻译", "Linux命令大全", "Bilibili", "Notion"]);
-    const quickList = [...pinned];
-    hotQuick.forEach((h) => {
-      if (!quickList.some((q) => q.norm === h.norm)) quickList.push(h);
-    });
+    const recentResolved = recentItems.map((u) => byUrl.get(u)).filter(Boolean).slice(0, 6);
+    const cats = DATA.categories || [];
+    const featuredSlugs = new Set(["9wpkeo", "XYzgen"]);
 
-    const recentResolved = recentItems.map((u) => byUrl.get(u)).filter(Boolean).slice(0, 8);
-    const aiCat = DATA.categories.find((c) => c.s === "XYzgen");
-    const devCat = DATA.categories.find((c) => c.s === "9wpkeo");
-
-    const aiPreview = aiCat ? aiCat.groups[0].i.slice(0, 8).map((i) => byUrl.get(normalizeUrl(i.u)) || i) : [];
-    const devPreview = devCat ? devCat.groups[0].i.slice(0, 8).map((i) => byUrl.get(normalizeUrl(i.u)) || i) : [];
+    const dailyCat = cats.find((c) => c.s === "9wpkeo");
+    const aiCat = cats.find((c) => c.s === "XYzgen");
+    const featuredDaily = dailyCat ? dailyCat.groups[0].i.slice(0, 8) : [];
+    const featuredAI = aiCat ? aiCat.groups[0].i.slice(0, 8) : [];
 
     container.innerHTML = `
-      <section class="section-block">
-        <div class="section-head">
-          <h2 class="section-title"><span class="sec-dot"></span>常用直达</h2>
-          <button type="button" class="link-more" data-jump="favorites">我的收藏 <i data-lucide="chevron-right"></i></button>
-        </div>
-        <div class="quick-grid">
-          ${quickList.slice(0, 8).map(quickTileHTML).join("")}
-        </div>
-      </section>
-
       ${recentResolved.length ? `
         <section class="section-block">
           <div class="section-head">
-            <h2 class="section-title"><span class="sec-dot" style="background:#06b6d4"></span>最近访问</h2>
-            <button type="button" class="link-more" data-jump="recent">查看全部 <i data-lucide="chevron-right"></i></button>
+            <h2 class="section-title"><span class="title-gem" style="--cat-color:#06b6d4"></span>最近足迹 <span class="count-pill">${recentResolved.length}</span></h2>
+            <button type="button" class="ghost-more" data-jump="recent">全部足迹 <i data-lucide="chevron-right"></i></button>
           </div>
-          <div class="quick-grid">
-            ${recentResolved.map(quickTileHTML).join("")}
+          <div class="site-grid">
+            ${recentResolved.map((i) => siteCardHTML(i, { showGroup: true })).join("")}
           </div>
         </section>
       ` : ""}
 
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title"><span class="sec-dot" style="background:#8b5cf6"></span>全部分类总览</h2>
-          <button type="button" class="link-more" data-jump="all">浏览全部 ${DATA.meta.uniqueCount} 站 <i data-lucide="chevron-right"></i></button>
+          <h2 class="section-title"><span class="title-gem" style="--cat-color:#6366f1"></span>主题空间</h2>
+          <button type="button" class="ghost-more" data-jump="all">全景 ${DATA.meta.uniqueCount} 站 <i data-lucide="chevron-right"></i></button>
         </div>
-        <div class="bento-grid">
-          ${(DATA.categories || []).map((c) => `
-            <button type="button" class="bento-card" style="--cat-color:${esc(c.color)}" data-jump="${esc(c.s)}">
-              <div class="bento-top">
-                <span class="bento-icon"><i data-lucide="${esc(c.icon)}"></i></span>
-                <span class="bento-count">${c.count} 站</span>
+        <div class="bento-showcase">
+          ${cats.map((c) => {
+            const isFeat = featuredSlugs.has(c.s);
+            const previewItems = isFeat ? (c.groups[0]?.i || []).slice(0, 4) : [];
+            return `
+              <div class="bento-tile ${isFeat ? "featured" : ""}" data-glare style="--cat-color:${esc(c.color)}">
+                <div class="bento-head">
+                  <div class="bento-brand">
+                    <span class="bento-orb"><i data-lucide="${esc(c.icon)}"></i></span>
+                    <div>
+                      <h3 class="bento-title">${esc(c.c)}</h3>
+                      <div class="bento-sub">${c.groups.length} 个分组 · ${c.count} 处站点</div>
+                    </div>
+                  </div>
+                  <button type="button" class="bento-enter" data-jump="${esc(c.s)}">进入</button>
+                </div>
+                ${isFeat && previewItems.length ? `
+                  <div class="bento-preview-links">
+                    ${previewItems.map((it) => `
+                      <a class="mini-site-pill" href="${esc(safeUrl(it.u))}" target="_blank" rel="noopener noreferrer" data-open-url="${esc(normalizeUrl(it.u))}">
+                        ${avatarHTML(it.n, it.h)}
+                        <span>${esc(it.n)}</span>
+                      </a>
+                    `).join("")}
+                  </div>
+                ` : `
+                  <div class="bento-tags">
+                    ${c.groups.slice(0, 4).map((g) => `
+                      <button type="button" class="bento-tag" data-jump-sub="${esc(c.s)}::${esc(g.g)}">${esc(g.g)}</button>
+                    `).join("")}
+                  </div>
+                `}
               </div>
-              <h3 class="bento-name">${esc(c.c)}</h3>
-              <div class="bento-tags">
-                ${c.groups.slice(0, 4).map((g) => `<span class="bento-tag">${esc(g.g)}</span>`).join("")}
-              </div>
-            </button>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       </section>
 
-      ${devPreview.length ? `
+      ${featuredDaily.length ? `
         <section class="section-block">
           <div class="section-head">
-            <h2 class="section-title"><span class="sec-dot" style="background:#4f46e5"></span>热门推荐 · 优质工具</h2>
-            <button type="button" class="link-more" data-jump="9wpkeo">更多工具 <i data-lucide="chevron-right"></i></button>
+            <h2 class="section-title"><span class="title-gem" style="--cat-color:#3b82f6"></span>高频必备 · 日常利器</h2>
+            <button type="button" class="ghost-more" data-jump="9wpkeo">更多利器 <i data-lucide="chevron-right"></i></button>
           </div>
           <div class="site-grid">
-            ${devPreview.map((item) => siteCardHTML(item)).join("")}
+            ${featuredDaily.map((i) => siteCardHTML(i)).join("")}
           </div>
         </section>
       ` : ""}
 
-      ${aiPreview.length ? `
+      ${featuredAI.length ? `
         <section class="section-block">
           <div class="section-head">
-            <h2 class="section-title"><span class="sec-dot" style="background:#ec4899"></span>热门 AI 助手</h2>
-            <button type="button" class="link-more" data-jump="XYzgen">全部 AI 工具 <i data-lucide="chevron-right"></i></button>
+            <h2 class="section-title"><span class="title-gem" style="--cat-color:#8b5cf6"></span>对话模型 · 智绘 AI</h2>
+            <button type="button" class="ghost-more" data-jump="XYzgen">全部智绘 AI <i data-lucide="chevron-right"></i></button>
           </div>
           <div class="site-grid">
-            ${aiPreview.map((item) => siteCardHTML(item)).join("")}
+            ${featuredAI.map((i) => siteCardHTML(i)).join("")}
           </div>
         </section>
       ` : ""}
@@ -579,6 +590,12 @@
 
     container.querySelectorAll("[data-jump]").forEach((el) => {
       el.addEventListener("click", () => navigateTo(el.getAttribute("data-jump")));
+    });
+    container.querySelectorAll("[data-jump-sub]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const [slug, group] = el.getAttribute("data-jump-sub").split("::");
+        navigateTo(slug, group);
+      });
     });
   }
 
@@ -588,24 +605,29 @@
       : cat.groups.filter((g) => g.g === currentSubGroup);
 
     container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-group">
-          <span class="view-badge" style="background:${esc(cat.color)}"><i data-lucide="${esc(cat.icon)}"></i></span>
+      <div class="view-banner glass-panel" data-glare style="--cat-color:${esc(cat.color)}">
+        <div class="view-banner-left">
+          <span class="view-orb" style="background:linear-gradient(145deg,${esc(cat.color)},color-mix(in srgb,${esc(cat.color)} 65%,#fff))">
+            <i data-lucide="${esc(cat.icon)}"></i>
+          </span>
           <div>
-            <h2 class="view-title">${esc(cat.c)}</h2>
-            <p class="view-sub">共 ${cat.groups.length} 个细分分组 · ${cat.count} 个收录地址</p>
+            <h2>${esc(cat.c)}</h2>
+            <p>${cat.groups.length} 个细分板块 · 收录 ${cat.count} 个精选地址</p>
           </div>
         </div>
+        <button type="button" class="pill-action" data-jump="home">
+          <i data-lucide="arrow-left"></i>返回发现
+        </button>
       </div>
 
       ${cat.groups.length > 1 ? `
-        <div class="pill-bar">
-          <button type="button" class="pill-btn ${currentSubGroup === "__all__" ? "active" : ""}" data-sub="__all__">
-            全部 <span>${cat.count}</span>
+        <div class="sub-strip glass-panel" style="--cat-color:${esc(cat.color)}">
+          <button type="button" class="sub-pill ${currentSubGroup === "__all__" ? "active" : ""}" data-sub="__all__">
+            全部 <small>${cat.count}</small>
           </button>
           ${cat.groups.map((g) => `
-            <button type="button" class="pill-btn ${currentSubGroup === g.g ? "active" : ""}" data-sub="${esc(g.g)}">
-              ${esc(g.g)} <span>${g.i.length}</span>
+            <button type="button" class="sub-pill ${currentSubGroup === g.g ? "active" : ""}" data-sub="${esc(g.g)}">
+              ${esc(g.g)} <small>${g.i.length}</small>
             </button>
           `).join("")}
         </div>
@@ -615,9 +637,9 @@
         <section class="section-block">
           <div class="section-head">
             <h3 class="section-title">
-              <span class="sec-dot" style="background:${esc(cat.color)}"></span>
+              <span class="title-gem" style="--cat-color:${esc(cat.color)}"></span>
               ${esc(g.g)}
-              <span class="section-count">${g.i.length}</span>
+              <span class="count-pill">${g.i.length}</span>
             </h3>
           </div>
           <div class="site-grid">
@@ -627,6 +649,9 @@
       `).join("")}
     `;
 
+    container.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => navigateTo(el.getAttribute("data-jump")));
+    });
     container.querySelectorAll("[data-sub]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentSubGroup = btn.getAttribute("data-sub");
@@ -643,18 +668,18 @@
     allRenderIndex = 0;
 
     container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-group">
-          <span class="view-badge" style="background:linear-gradient(135deg,#4f46e5,#06b6d4)"><i data-lucide="layout-grid"></i></span>
+      <div class="view-banner glass-panel" data-glare>
+        <div class="view-banner-left">
+          <span class="view-orb" style="background:var(--accent-grad)"><i data-lucide="compass"></i></span>
           <div>
-            <h2 class="view-title">全部站点目录</h2>
-            <p class="view-sub">${DATA.meta.categoryCount} 大分类 · ${DATA.meta.groupCount} 个分组 · 去重后共 ${DATA.meta.uniqueCount} 个网址</p>
+            <h2>全景索引</h2>
+            <p>${DATA.meta.categoryCount} 个主题空间 · ${DATA.meta.groupCount} 个分组 · 去重共 ${DATA.meta.uniqueCount} 站</p>
           </div>
         </div>
       </div>
-      <div class="pill-bar">
+      <div class="sub-strip glass-panel">
         ${(DATA.categories || []).map((c) => `
-          <button type="button" class="pill-btn" data-jump-cat="${esc(c.s)}">${esc(c.c)} <span>${c.count}</span></button>
+          <button type="button" class="sub-pill" data-anchor="${esc(c.s)}">${esc(c.c)} <small>${c.count}</small></button>
         `).join("")}
       </div>
       <div id="allCatsMount"></div>
@@ -664,10 +689,10 @@
     const mount = document.getElementById("allCatsMount");
     const sentinel = document.getElementById("loadSentinel");
 
-    function appendNextCategories(batch = 2) {
+    function appendBatch(batch = 2) {
       const cats = DATA.categories || [];
       if (allRenderIndex >= cats.length) {
-        sentinel.textContent = "已展示全部分类";
+        sentinel.textContent = "已呈现全部主题空间";
         disconnectAllObserver();
         return;
       }
@@ -676,19 +701,19 @@
       for (let i = allRenderIndex; i < end; i++) {
         const c = cats[i];
         html += `
-          <div id="cat-anchor-${esc(c.s)}">
-            <div class="all-cat-header" style="--cat-color:${esc(c.color)}">
-              <span class="all-cat-icon"><i data-lucide="${esc(c.icon)}"></i></span>
+          <div id="anchor-${esc(c.s)}">
+            <div class="all-cat-bar" style="--cat-color:${esc(c.color)}">
+              <span class="all-cat-orb"><i data-lucide="${esc(c.icon)}"></i></span>
               <h2>${esc(c.c)}</h2>
-              <span class="section-count">${c.count}</span>
+              <span class="count-pill">${c.count}</span>
             </div>
             ${c.groups.map((g) => `
               <section class="section-block">
                 <div class="section-head">
                   <h3 class="section-title">
-                    <span class="sec-dot" style="background:${esc(c.color)}"></span>
+                    <span class="title-gem" style="--cat-color:${esc(c.color)}"></span>
                     ${esc(g.g)}
-                    <span class="section-count">${g.i.length}</span>
+                    <span class="count-pill">${g.i.length}</span>
                   </h3>
                 </div>
                 <div class="site-grid">
@@ -701,40 +726,28 @@
       }
       const temp = document.createElement("div");
       temp.innerHTML = html;
-      while (temp.firstElementChild) {
-        mount.appendChild(temp.firstElementChild);
-      }
+      while (temp.firstElementChild) mount.appendChild(temp.firstElementChild);
       allRenderIndex = end;
       bindCardInteractions(mount);
       observeFavicons(mount);
       refreshIcons();
-      if (allRenderIndex >= cats.length) {
-        sentinel.textContent = "已展示全部分类";
-        disconnectAllObserver();
-      } else {
-        sentinel.textContent = "向下滚动加载更多分类…";
-      }
+      sentinel.textContent = allRenderIndex >= cats.length ? "已呈现全部主题空间" : "向下轻滑加载更多主题…";
     }
 
-    appendNextCategories(2);
+    appendBatch(2);
 
-    container.querySelectorAll("[data-jump-cat]").forEach((btn) => {
+    container.querySelectorAll("[data-anchor]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const slug = btn.getAttribute("data-jump-cat");
+        const slug = btn.getAttribute("data-anchor");
         const targetIdx = DATA.categories.findIndex((c) => c.s === slug);
-        if (targetIdx >= allRenderIndex) {
-          appendNextCategories(targetIdx - allRenderIndex + 1);
-        }
-        const el = document.getElementById(`cat-anchor-${slug}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (targetIdx >= allRenderIndex) appendBatch(targetIdx - allRenderIndex + 1);
+        document.getElementById(`anchor-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
     if ("IntersectionObserver" in window && allRenderIndex < DATA.categories.length) {
       allRenderObserver = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          appendNextCategories(2);
-        }
+        if (entries.some((e) => e.isIntersecting)) appendBatch(2);
       }, { rootMargin: "420px 0px" });
       allRenderObserver.observe(sentinel);
     }
@@ -748,18 +761,18 @@
       .filter(Boolean);
 
     container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-group">
-          <span class="view-badge" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><i data-lucide="star"></i></span>
+      <div class="view-banner glass-panel" data-glare>
+        <div class="view-banner-left">
+          <span class="view-orb" style="background:linear-gradient(135deg,#fbbf24,#f97316)"><i data-lucide="star"></i></span>
           <div>
-            <h2 class="view-title">我的收藏</h2>
-            <p class="view-sub">数据保存在当前浏览器中，支持随时导入导出备份</p>
+            <h2>我的珍藏</h2>
+            <p>保存在当前浏览器，支持随时导出备份或导入恢复</p>
           </div>
         </div>
         <div class="toolbar-row">
-          <button type="button" class="btn btn-primary" id="openAddBmBtn"><i data-lucide="plus"></i>添加网址</button>
-          <button type="button" class="btn btn-ghost" id="exportFavBtn"><i data-lucide="download"></i>导出</button>
-          <button type="button" class="btn btn-ghost" id="importFavBtn"><i data-lucide="upload"></i>导入</button>
+          <button type="button" class="pill-action primary" id="openAddBmBtn"><i data-lucide="plus"></i>添加网址</button>
+          <button type="button" class="pill-action" id="exportFavBtn"><i data-lucide="download"></i>导出</button>
+          <button type="button" class="pill-action" id="importFavBtn"><i data-lucide="upload"></i>导入</button>
           <input type="file" id="importFavFile" accept="application/json" hidden />
         </div>
       </div>
@@ -767,10 +780,10 @@
       ${customItems.length ? `
         <section class="section-block">
           <div class="section-head">
-            <h3 class="section-title"><span class="sec-dot" style="background:#f59e0b"></span>自定义添加 <span class="section-count">${customItems.length}</span></h3>
+            <h3 class="section-title"><span class="title-gem" style="--cat-color:#f59e0b"></span>专属添加 <span class="count-pill">${customItems.length}</span></h3>
           </div>
           <div class="site-grid">
-            ${customItems.map((i) => siteCardHTML({ ...i, groupName: "自定义" }, { allowDelete: true })).join("")}
+            ${customItems.map((i) => siteCardHTML({ ...i, groupName: "专属" }, { allowDelete: true })).join("")}
           </div>
         </section>
       ` : ""}
@@ -778,7 +791,7 @@
       ${starredOnly.length ? `
         <section class="section-block">
           <div class="section-head">
-            <h3 class="section-title"><span class="sec-dot"></span>收藏的站点 <span class="section-count">${starredOnly.length}</span></h3>
+            <h3 class="section-title"><span class="title-gem" style="--cat-color:#6366f1"></span>点亮星标 <span class="count-pill">${starredOnly.length}</span></h3>
           </div>
           <div class="site-grid">
             ${starredOnly.map((i) => siteCardHTML(i, { showGroup: true })).join("")}
@@ -787,11 +800,11 @@
       ` : ""}
 
       ${!customItems.length && !starredOnly.length ? `
-        <div class="empty-state">
-          <i data-lucide="star"></i>
-          <h3>还没有收藏的网址</h3>
-          <p>点击任意站点卡片右上角的星标即可收藏，或点击上方「添加网址」新增专属快捷入口。</p>
-          <button type="button" class="btn btn-primary" id="emptyAddBmBtn"><i data-lucide="plus"></i>添加第一个网址</button>
+        <div class="empty-glass">
+          <i data-lucide="sparkles"></i>
+          <h3>珍藏夹还空着</h3>
+          <p>轻点任意卡片右上角的星标即可收入这里，也可以直接添加自己的专属快捷入口。</p>
+          <button type="button" class="pill-action primary" id="emptyAddBmBtn"><i data-lucide="plus"></i>添加第一个网址</button>
         </div>
       ` : ""}
     `;
@@ -802,10 +815,10 @@
       const blob = new Blob([JSON.stringify({ favUrls, customItems }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "doc-nav-bookmarks.json";
+      a.download = "shiguang-bookmarks.json";
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast("已导出收藏备份");
+      showToast("已导出珍藏备份");
     });
     const fileInput = document.getElementById("importFavFile");
     document.getElementById("importFavBtn")?.addEventListener("click", () => fileInput?.click());
@@ -825,9 +838,9 @@
             saveJSON(STORAGE_KEYS.favs, favUrls);
           }
           rebuildIndex();
-          renderNav();
+          renderChrome();
           renderView();
-          showToast("已成功导入收藏数据");
+          showToast("已恢复珍藏数据");
         } catch (err) {
           showToast("文件格式不正确");
         }
@@ -839,26 +852,25 @@
   function renderRecent(container) {
     const items = recentItems.map((u) => byUrl.get(u)).filter(Boolean);
     container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-group">
-          <span class="view-badge" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)"><i data-lucide="clock"></i></span>
+      <div class="view-banner glass-panel" data-glare>
+        <div class="view-banner-left">
+          <span class="view-orb" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"><i data-lucide="history"></i></span>
           <div>
-            <h2 class="view-title">最近访问</h2>
-            <p class="view-sub">自动记录你在本页点击过的常用站点（最多 12 条）</p>
+            <h2>最近足迹</h2>
+            <p>自动留存你最近打开过的 12 个站点</p>
           </div>
         </div>
-        ${items.length ? `<button type="button" class="btn btn-ghost" id="clearRecentBtn"><i data-lucide="trash-2"></i>清空记录</button>` : ""}
+        ${items.length ? `<button type="button" class="pill-action" id="clearRecentBtn"><i data-lucide="trash-2"></i>清空足迹</button>` : ""}
       </div>
-
       ${items.length ? `
         <div class="site-grid">
           ${items.map((i) => siteCardHTML(i, { showGroup: true })).join("")}
         </div>
       ` : `
-        <div class="empty-state">
-          <i data-lucide="clock"></i>
-          <h3>暂无访问记录</h3>
-          <p>点击任意站点卡片后，它会自动出现在这里方便下次直达。</p>
+        <div class="empty-glass">
+          <i data-lucide="history"></i>
+          <h3>尚未留下足迹</h3>
+          <p>点击任意站点卡片后，它会自动停靠在这里方便随时回访。</p>
         </div>
       `}
     `;
@@ -866,9 +878,9 @@
     document.getElementById("clearRecentBtn")?.addEventListener("click", () => {
       recentItems = [];
       saveJSON(STORAGE_KEYS.recent, recentItems);
-      renderNav();
+      renderChrome();
       renderView();
-      showToast("已清空最近访问记录");
+      showToast("已清空足迹");
     });
   }
 
@@ -877,43 +889,38 @@
     const matches = flatItems.filter((item) => item.searchText.includes(q));
 
     container.innerHTML = `
-      <div class="view-header">
-        <div class="view-title-group">
-          <span class="view-badge" style="background:var(--accent)"><i data-lucide="search"></i></span>
+      <div class="view-banner glass-panel" data-glare>
+        <div class="view-banner-left">
+          <span class="view-orb" style="background:var(--accent-grad)"><i data-lucide="search"></i></span>
           <div>
-            <h2 class="view-title">搜索结果：${esc(kw)}</h2>
-            <p class="view-sub">在 ${flatItems.length} 个收录地址中找到 ${matches.length} 个匹配项</p>
+            <h2>检索：${esc(kw)}</h2>
+            <p>在 ${flatItems.length} 个收录地址中发现 ${matches.length} 处匹配</p>
           </div>
         </div>
-        <button type="button" class="btn btn-ghost" id="clearSearchViewBtn"><i data-lucide="x"></i>返回当前分类</button>
+        <button type="button" class="pill-action" id="clearSearchViewBtn"><i data-lucide="x"></i>返回浏览</button>
       </div>
-
       ${matches.length ? `
         <div class="site-grid">
           ${matches.slice(0, 120).map((i) => siteCardHTML(i, { highlight: kw.trim(), showGroup: true })).join("")}
         </div>
-        ${matches.length > 120 ? `<p class="view-sub" style="text-align:center;margin-top:16px">仅展示前 120 条结果，请输入更精确的关键词缩小范围</p>` : ""}
+        ${matches.length > 120 ? `<p style="text-align:center;color:var(--text-muted);font-size:.82rem;margin-top:16px">仅显示前 120 条结果，请输入更精确的关键词</p>` : ""}
       ` : `
-        <div class="empty-state">
+        <div class="empty-glass">
           <i data-lucide="search-x"></i>
-          <h3>没有找到匹配「${esc(kw)}」的站点</h3>
-          <p>你可以试试切换上方的 Bing / Google / GitHub 标签直接进行全网搜索。</p>
+          <h3>暂未找到「${esc(kw)}」</h3>
+          <p>切换搜索框上方的 Bing / Google / GitHub 标签即可直接全网查找。</p>
         </div>
       `}
     `;
 
-    document.getElementById("clearSearchViewBtn")?.addEventListener("click", () => {
-      clearSearch();
-    });
+    document.getElementById("clearSearchViewBtn")?.addEventListener("click", clearSearch);
   }
 
   function bindCardInteractions(root) {
     root.querySelectorAll("[data-open-url]").forEach((card) => {
       if (card.dataset.boundOpen) return;
       card.dataset.boundOpen = "1";
-      card.addEventListener("click", () => {
-        recordRecent(card.getAttribute("href"));
-      });
+      card.addEventListener("click", () => recordRecent(card.getAttribute("href")));
     });
 
     root.querySelectorAll("[data-fav-url]").forEach((btn) => {
@@ -932,10 +939,9 @@
       btn.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const url = btn.getAttribute("data-copy-url");
         try {
-          await navigator.clipboard.writeText(url);
-          showToast("链接已复制到剪贴板");
+          await navigator.clipboard.writeText(btn.getAttribute("data-copy-url"));
+          showToast("已复制链接");
         } catch (err) {
           showToast("复制失败，请手动复制");
         }
@@ -982,18 +988,24 @@
     refreshIcons();
   }
 
-  function navigateTo(view) {
+  function navigateTo(view, subGroup = "__all__") {
     currentView = view;
-    currentSubGroup = "__all__";
+    currentSubGroup = subGroup;
     if (currentEngine === "local" && searchQuery) {
       searchQuery = "";
       document.getElementById("searchInput").value = "";
       document.getElementById("searchClearBtn").hidden = true;
     }
     try { history.replaceState(null, "", `#${view}`); } catch (e) {}
-    renderNav();
+    renderChrome();
     renderView();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const ribbonWrap = document.getElementById("ribbonWrap");
+    if (view !== "home" && ribbonWrap) {
+      const targetTop = Math.max(0, ribbonWrap.offsetTop - 86);
+      window.scrollTo({ top: targetTop, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function clearSearch() {
@@ -1001,23 +1013,21 @@
     const input = document.getElementById("searchInput");
     input.value = "";
     document.getElementById("searchClearBtn").hidden = true;
-    renderNav();
+    renderChrome();
     renderView();
     input.focus();
   }
 
-  // Mobile sidebar
-  function openMobileSidebar() {
-    document.getElementById("sidebar").classList.add("open");
-    document.getElementById("sidebarScrim").classList.add("open");
+  function openDrawer() {
+    document.getElementById("categoryDrawer").classList.add("open");
+    document.getElementById("drawerScrim").classList.add("open");
   }
 
-  function closeMobileSidebar() {
-    document.getElementById("sidebar").classList.remove("open");
-    document.getElementById("sidebarScrim").classList.remove("open");
+  function closeDrawer() {
+    document.getElementById("categoryDrawer").classList.remove("open");
+    document.getElementById("drawerScrim").classList.remove("open");
   }
 
-  // Modal
   function openBookmarkModal() {
     const modal = document.getElementById("bookmarkModal");
     modal.hidden = false;
@@ -1032,39 +1042,44 @@
     document.getElementById("bookmarkModal").hidden = true;
   }
 
-  // Init
   function init() {
     rebuildIndex();
     applyDensity();
-    syncThemeLabel();
     updateClock();
     setInterval(updateClock, 30000);
+    bindGlare();
 
-    // Restore hash route
+    document.getElementById("heroCountBadge").textContent = `${DATA.meta.uniqueCount || flatItems.length} 站`;
+
     const hash = location.hash.replace(/^#/, "");
     if (hash && (["home", "favorites", "recent", "all"].includes(hash) || DATA.categories.some((c) => c.s === hash))) {
       currentView = hash;
     }
 
-    renderStats();
     renderEngines();
-    renderNav();
+    renderDock();
+    renderChrome();
     renderView();
 
-    // Events
     document.getElementById("brandHome").addEventListener("click", (e) => {
       e.preventDefault();
       navigateTo("home");
     });
-    document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+    document.getElementById("quickAddBtn").addEventListener("click", openBookmarkModal);
     document.getElementById("densityToggleBtn").addEventListener("click", toggleDensity);
-    document.getElementById("openSidebarBtn").addEventListener("click", openMobileSidebar);
-    document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
-    document.getElementById("sidebarScrim").addEventListener("click", closeMobileSidebar);
-    document.getElementById("mobileSearchBtn").addEventListener("click", () => {
-      document.getElementById("searchInput").focus();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerScrim").addEventListener("click", closeDrawer);
+
+    // Gentle horizontal wheel scroll for category ribbon
+    const ribbon = document.getElementById("categoryRibbon");
+    ribbon.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && ribbon.scrollWidth > ribbon.clientWidth) {
+        ribbon.scrollLeft += e.deltaY * 0.7;
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     const searchInput = document.getElementById("searchInput");
     const searchClearBtn = document.getElementById("searchClearBtn");
@@ -1076,7 +1091,7 @@
       if (currentEngine === "local") {
         clearTimeout(timer);
         timer = setTimeout(() => {
-          renderNav();
+          renderChrome();
           renderView();
         }, 90);
       }
@@ -1100,7 +1115,6 @@
       }
     });
 
-    // Global keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA";
@@ -1117,19 +1131,17 @@
         } else if (searchQuery) {
           clearSearch();
         } else {
-          closeMobileSidebar();
+          closeDrawer();
         }
       }
     });
 
-    // Back to top
     const topBtn = document.getElementById("backToTopBtn");
     window.addEventListener("scroll", () => {
       topBtn.classList.toggle("show", window.scrollY > 420);
     }, { passive: true });
     topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    // Modal handlers
     document.getElementById("closeModalBtn").addEventListener("click", closeBookmarkModal);
     document.getElementById("cancelModalBtn").addEventListener("click", closeBookmarkModal);
     document.getElementById("bookmarkModal").addEventListener("click", (e) => {
@@ -1154,10 +1166,10 @@
       saveJSON(STORAGE_KEYS.favs, favUrls);
       rebuildIndex();
       closeBookmarkModal();
-      renderNav();
+      renderChrome();
       currentView = "favorites";
       renderView();
-      showToast(`已添加「${name}」`);
+      showToast(`已珍藏「${name}」`);
     });
   }
 

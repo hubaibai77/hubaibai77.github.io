@@ -2,220 +2,192 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>常用网址导航</title>
-  <style>
-    :root {
-      --bg: #f6f8fa;
-      --card: #ffffff;
-      --text: #1f2328;
-      --muted: #656d76;
-      --border: #d0d7de;
-      --accent: #0969da;
-      --hover: #eef4fc;
-      --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1117;
-        --card: #161b22;
-        --text: #e6edf3;
-        --muted: #8b949e;
-        --border: #30363d;
-        --accent: #58a6ff;
-        --hover: #1f2937;
-        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-      }
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 40px 20px 60px;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .search {
-      width: 100%;
-      max-width: 280px;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15); }
-    .group { margin-bottom: 26px; }
-    .group-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 12px;
-      padding-left: 2px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: var(--shadow);
-      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      background: var(--hover);
-    }
-    .icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 15px;
-      background: rgba(9, 105, 218, 0.12);
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-    .meta { min-width: 0; }
-    .name {
-      font-size: 15px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .desc {
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-    .empty { color: var(--muted); text-align: center; padding: 48px 0; font-size: 14px; }
-    footer { text-align: center; margin-top: 40px; font-size: 12px; color: var(--muted); }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DOC 导航 · 常用网址与效率工具精选</title>
+  <meta name="description" content="聚合常用效率工具、AI 助手、开发资源、学习书籍、设计素材与影音娱乐的一站式清爽网址导航。" />
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 14l5.2 12.8L50 32l-12.8 5.2L32 50l-5.2-12.8L14 32l12.8-5.2z' fill='%23fff'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("doc_nav_theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>常用网址导航</h1>
-        <div class="sub">doc.cmd.page · 点击卡片直接访问</div>
-      </div>
-      <input id="q" class="search" type="search" placeholder="搜索网址或备注…" autocomplete="off" />
-    </header>
-    <main id="app"></main>
-    <footer>编辑仓库中的 index.html 即可增删网址</footer>
+  <div class="aurora" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
 
-  <script>
-    // 只需要修改下面的 BOOKMARKS 数组即可增删分类和网址
-    const BOOKMARKS = [
-      {
-        title: "常用工具",
-        items: [
-          { name: "微助教", url: "https://www.teachermate.com.cn/pc-ssr/student/homework: "作业提交" },
-    
-        ]
-      }
-    ];
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
 
-    const app = document.getElementById("app");
-    const q = document.getElementById("q");
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="导航菜单">
+      <div class="brand">
+        <a href="#home" class="brand-link" id="brandHome">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <path d="M16 3L19.4 12.6L29 16L19.4 19.4L16 29L12.6 19.4L3 16L12.6 12.6L16 3Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>DOC 导航</strong>
+            <small>doc.cmd.page</small>
+          </span>
+        </a>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" type="button" aria-label="关闭侧边栏">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
 
-    function render(keyword = "") {
-      const k = keyword.trim().toLowerCase();
-      app.innerHTML = "";
-      let total = 0;
+      <div class="sidebar-scroll">
+        <div class="nav-section">
+          <div class="nav-label">空间</div>
+          <nav id="primaryNav" class="nav-list"></nav>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">分类导航</div>
+          <nav id="categoryNav" class="nav-list"></nav>
+        </div>
+      </div>
 
-      for (const group of BOOKMARKS) {
-        const items = group.items.filter(item =>
-          !k ||
-          item.name.toLowerCase().includes(k) ||
-          (item.desc || "").toLowerCase().includes(k) ||
-          item.url.toLowerCase().includes(k)
-        );
-        if (!items.length) continue;
-        total += items.length;
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="themeToggleBtn" type="button" aria-label="切换明暗主题">
+          <i data-lucide="moon" class="theme-icon-dark"></i>
+          <i data-lucide="sun" class="theme-icon-light"></i>
+          <span id="themeLabel">深色模式</span>
+        </button>
+        <button class="footer-btn icon-only" id="densityToggleBtn" type="button" title="切换卡片密度" aria-label="切换卡片密度">
+          <i data-lucide="layout-grid"></i>
+        </button>
+      </div>
+    </aside>
 
-        const section = document.createElement("section");
-        section.className = "group";
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <!-- Mobile Header -->
+      <header class="mobile-bar">
+        <button class="icon-btn" id="openSidebarBtn" type="button" aria-label="打开菜单">
+          <i data-lucide="menu"></i>
+        </button>
+        <span class="mobile-title">DOC 导航</span>
+        <button class="icon-btn" id="mobileSearchBtn" type="button" aria-label="搜索">
+          <i data-lucide="search"></i>
+        </button>
+      </header>
 
-        const title = document.createElement("div");
-        title.className = "group-title";
-        title.textContent = group.title;
-        section.appendChild(title);
+      <main class="main-content" id="mainContent">
+        <!-- Hero & Search Command Box -->
+        <section class="hero" id="heroSection">
+          <div class="hero-top">
+            <div class="hero-greeting-wrap">
+              <div class="clock-row">
+                <span id="greetingText">你好</span>
+                <span class="dot-sep">·</span>
+                <span id="clockText">--:--</span>
+                <span class="dot-sep date-part">·</span>
+                <span id="dateText" class="date-part">加载中</span>
+              </div>
+              <h1 class="hero-title" id="heroTitle">一站式常用网址与效率导航</h1>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </div>
 
-        const grid = document.createElement("div");
-        grid.className = "grid";
+          <div class="search-shell">
+            <div class="engine-tabs" id="engineTabs" role="tablist" aria-label="搜索引擎"></div>
+            <form class="search-box" id="searchForm" autocomplete="off">
+              <i data-lucide="search" class="search-lead-icon"></i>
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="搜索站点名称、描述、域名或分类…"
+                aria-label="搜索"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="清空搜索" hidden>
+                <i data-lucide="x"></i>
+              </button>
+              <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+              <button type="submit" class="search-submit" id="searchSubmitBtn">
+                <span id="searchSubmitText">检索</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </form>
+            <div class="hot-tags" id="hotTags"></div>
+          </div>
+        </section>
 
-        for (const item of items) {
-          const a = document.createElement("a");
-          a.className = "card";
-          a.href = item.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
+        <!-- Dynamic Content Container -->
+        <section class="view-container" id="viewContainer" aria-live="polite"></section>
 
-          const icon = document.createElement("div");
-          icon.className = "icon";
-          icon.textContent = (item.icon || item.name.slice(0, 1)).toUpperCase();
+        <footer class="site-footer">
+          <div class="footer-inner">
+            <span>doc.cmd.page</span>
+            <span class="dot-sep">·</span>
+            <span id="footerStats">常用网址导航</span>
+            <span class="dot-sep">·</span>
+            <span>按 <kbd>/</kbd> 快速搜索</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
 
-          const meta = document.createElement("div");
-          meta.className = "meta";
+  <!-- Back to Top -->
+  <button class="fab-top" id="backToTopBtn" type="button" aria-label="返回顶部">
+    <i data-lucide="arrow-up"></i>
+  </button>
 
-          const name = document.createElement("div");
-          name.className = "name";
-          name.textContent = item.name;
+  <!-- Add Bookmark Modal -->
+  <div class="modal-backdrop" id="bookmarkModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">添加自定义网址</h2>
+        <button class="icon-btn" type="button" id="closeModalBtn" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="bookmarkForm" class="modal-form">
+        <label class="field">
+          <span>站点名称</span>
+          <input type="text" id="bmName" required maxlength="60" placeholder="例如：我的博客" />
+        </label>
+        <label class="field">
+          <span>网址 URL</span>
+          <input type="url" id="bmUrl" required placeholder="https://example.com" />
+        </label>
+        <label class="field">
+          <span>简短描述（可选）</span>
+          <input type="text" id="bmDesc" maxlength="120" placeholder="简单备注站点用途" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancelModalBtn">取消</button>
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="plus"></i>
+            保存到收藏
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-          const desc = document.createElement("div");
-          desc.className = "desc";
-          desc.textContent = item.desc || item.url.replace(/^https?:\/\//, "");
+  <!-- Toast -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-          meta.append(name, desc);
-          a.append(icon, meta);
-          grid.appendChild(a);
-        }
-
-        section.appendChild(grid);
-        app.appendChild(section);
-      }
-
-      if (!total) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "没有匹配的网址";
-        app.appendChild(empty);
-      }
-    }
-
-    q.addEventListener("input", () => render(q.value));
-    render();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="./assets/data.js"></script>
+  <script src="./assets/app.js" defer></script>
 </body>
 </html>
